@@ -1,29 +1,31 @@
+
+#!/bin/bash
+
+# Count regular files in the current directory.
 count_files() {
-    find . -maxdepth 1 -type f -exec printf '.' \; | wc -c
+    find . -maxdepth 1 -type f | wc -l
 }
 
-answer=$(count_files | tr -d '[:space:]')
+correct=$(count_files)
+
 echo "How many files are in the current directory?"
 
-while true; do
-    read -r -p "Enter your guess: " guess || exit 1
+while true
+do
+    read -r -p "Enter your guess: " guess
     guess=${guess%$'\r'}
 
-    if [[ -z $guess || $guess == *[!0-9]* ]]; then
-        echo "Please enter a non-negative integer."
+    if [[ ! $guess =~ ^[0-9]+$ ]]; then
+        echo "Please enter a valid number."
         continue
     fi
 
-    while [[ $guess == 0* && ${#guess} -gt 1 ]]; do
-        guess=${guess#0}
-    done
-
-    if [[ $guess == "$answer" ]]; then
+    if [[ $guess -eq $correct ]]; then
         echo "Congratulations! You guessed correctly!"
         break
-    elif [[ ${#guess} -gt ${#answer} ]] || (( 10#$guess > answer )); then
-        echo "Too high! Try again."
-    else
+    elif [[ $guess -lt $correct ]]; then
         echo "Too low! Try again."
+    else
+        echo "Too high! Try again."
     fi
 done
